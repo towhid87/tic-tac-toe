@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+  command = "echo 'Static frontend - no build required'"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

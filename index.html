@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Tic Tac Toe - Play with friends anywhere. Robot AI, local multiplayer, and online real-time play.">
+  <meta name="theme-color" content="#6366f1">
+  <title>Tic Tac Toe - Play with Friends Anywhere</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-gradient" aria-hidden="true"></div>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- Connection banner -->
+  <div id="connection-banner" class="connection-banner hidden" role="alert">
+    <span class="spinner-sm" aria-hidden="true"></span>
+    <span id="connection-message">Reconnecting...</span>
+  </div>
+
+  <main id="app" class="app">
+
+    <!-- ═══ HOME SCREEN ═══ -->
+    <section id="screen-home" class="screen active" aria-label="Home">
+      <div class="glass-card home-card">
+        <div class="logo" aria-hidden="true">
+          <div class="logo-grid">
+            <span class="logo-x">X</span>
+            <span class="logo-o">O</span>
+            <span class="logo-o">O</span>
+            <span class="logo-x">X</span>
+          </div>
+        </div>
+        <h1 class="title">Tic Tac Toe</h1>
+        <p class="subtitle">Play with Friends Anywhere</p>
+
+        <div class="btn-group">
+          <button class="btn btn-primary ripple" data-action="robot" aria-label="Play with Robot">
+            <span class="btn-icon">🤖</span> Play with Robot
+          </button>
+          <button class="btn btn-accent ripple" data-action="online" aria-label="Play with Friend Online">
+            <span class="btn-icon">🌐</span> Play with Friend (Online)
+          </button>
+          <button class="btn btn-secondary ripple" data-action="local" aria-label="Local Two Player">
+            <span class="btn-icon">👥</span> Local Two Player
+          </button>
+        </div>
+
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-ghost ripple" data-action="how-to-play" aria-label="How to Play">
+            <span class="btn-icon">❓</span> How to Play
+          </button>
+          <button class="btn btn-ghost ripple" data-action="settings" aria-label="Settings">
+            <span class="btn-icon">⚙️</span> Settings
+          </button>
+        </div>
+
+        <!-- Score summary on home -->
+        <div class="home-stats" aria-label="Statistics summary">
+          <div class="stat-pill"><span id="home-stat-player">0</span> You</div>
+          <div class="stat-pill"><span id="home-stat-robot">0</span> Robot</div>
+          <div class="stat-pill"><span id="home-stat-friend">0</span> Friend</div>
+          <div class="stat-pill"><span id="home-stat-draws">0</span> Draws</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ DIFFICULTY SCREEN ═══ -->
+    <section id="screen-difficulty" class="screen" aria-label="Select Difficulty">
+      <div class="glass-card">
+        <button class="btn-back ripple" data-action="back-home" aria-label="Back to Home">← Back</button>
+        <h2 class="screen-title">Choose Difficulty</h2>
+        <p class="screen-desc">How tough is your opponent?</p>
+        <div class="btn-group">
+          <button class="btn btn-secondary ripple" data-difficulty="easy" aria-label="Easy difficulty">😊 Easy</button>
+          <button class="btn btn-secondary ripple" data-difficulty="medium" aria-label="Medium difficulty">🎯 Medium</button>
+          <button class="btn btn-secondary ripple" data-difficulty="hard" aria-label="Hard difficulty">🔥 Hard</button>
+          <button class="btn btn-primary ripple" data-difficulty="impossible" aria-label="Impossible difficulty">💀 Impossible</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ ONLINE LOBBY SCREEN ═══ -->
+    <section id="screen-lobby" class="screen" aria-label="Online Lobby">
+      <div class="glass-card lobby-card">
+        <button class="btn-back ripple" data-action="back-home" aria-label="Back to Home">← Back</button>
+        <h2 class="screen-title">Online Game</h2>
+
+        <div id="lobby-create" class="lobby-section">
+          <p class="screen-desc">Share this link with your friend to play together.</p>
+          <div class="game-id-display" aria-label="Game ID">
+            <span class="game-id-label">Game ID</span>
+            <span id="game-id" class="game-id">------</span>
+          </div>
+          <div class="link-box">
+            <input type="text" id="game-link" class="link-input" readonly aria-label="Game link URL">
+            <button class="btn btn-icon-only ripple" id="btn-copy-link" aria-label="Copy game link" title="Copy Link">📋</button>
+          </div>
+          <div class="lobby-actions">
+            <button class="btn btn-secondary ripple" id="btn-share-link" aria-label="Share game link">
+              <span class="btn-icon">📤</span> Share
+            </button>
+          </div>
+          <div class="qr-container">
+            <img id="qr-code" class="qr-code" alt="QR code to join game" width="160" height="160">
+            <p class="qr-hint">Scan to join on mobile</p>
+          </div>
+        </div>
+
+        <div id="lobby-waiting" class="waiting-section">
+          <div class="waiting-animation" aria-hidden="true">
+            <div class="spinner"></div>
+            <div class="typing-dots">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+          <p id="waiting-text" class="waiting-text">Waiting for another player...</p>
+          <p id="typing-indicator" class="typing-indicator hidden">Opponent is connecting<span class="dots-anim">...</span></p>
+        </div>
+
+        <div id="lobby-join" class="lobby-section hidden">
+          <p class="screen-desc">Joining game...</p>
+          <div class="spinner" aria-label="Loading"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ GAME SCREEN ═══ -->
+    <section id="screen-game" class="screen" aria-label="Game Board">
+      <div class="game-layout">
+        <!-- Header -->
+        <header class="game-header glass-card">
+          <button class="btn-back ripple" data-action="back-home" aria-label="Back to Home">←</button>
+          <div class="game-info">
+            <h2 id="game-mode-label" class="game-mode-label">Local Game</h2>
+            <p id="turn-indicator" class="turn-indicator" aria-live="polite">Player X Turn</p>
+          </div>
+          <div class="online-status hidden" id="online-status" aria-label="Online players">
+            <div class="player-badge" id="badge-x">
+              <span class="avatar" id="avatar-x">🎮</span>
+              <span class="status-dot online" id="status-x" aria-label="Player X online"></span>
+            </div>
+            <span class="vs-label">VS</span>
+            <div class="player-badge" id="badge-o">
+              <span class="avatar" id="avatar-o">🎯</span>
+              <span class="status-dot" id="status-o" aria-label="Player O status"></span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Scoreboard -->
+        <div class="scoreboard glass-card" aria-label="Scoreboard">
+          <div class="score-item">
+            <span class="score-label" id="score-label-1">Player X</span>
+            <span class="score-value" id="score-1">0</span>
+          </div>
+          <div class="score-item score-draw">
+            <span class="score-label">Draws</span>
+            <span class="score-value" id="score-draws">0</span>
+          </div>
+          <div class="score-item">
+            <span class="score-label" id="score-label-2">Player O</span>
+            <span class="score-value" id="score-2">0</span>
+          </div>
+        </div>
+
+        <!-- Board -->
+        <div class="board-wrapper glass-card">
+          <div id="board" class="board" role="grid" aria-label="Tic Tac Toe board" aria-live="polite">
+            <!-- Cells generated by JS -->
+          </div>
+          <svg id="win-line" class="win-line" aria-hidden="true">
+            <line x1="0" y1="0" x2="0" y2="0"/>
+          </svg>
+        </div>
+
+        <!-- Emoji reactions (online) -->
+        <div id="emoji-bar" class="emoji-bar glass-card hidden" aria-label="Send emoji reaction">
+          <button class="emoji-btn ripple" data-emoji="👍" aria-label="Thumbs up">👍</button>
+          <button class="emoji-btn ripple" data-emoji="😂" aria-label="Laugh">😂</button>
+          <button class="emoji-btn ripple" data-emoji="🔥" aria-label="Fire">🔥</button>
+          <button class="emoji-btn ripple" data-emoji="😮" aria-label="Surprised">😮</button>
+          <button class="emoji-btn ripple" data-emoji="👏" aria-label="Clap">👏</button>
+        </div>
+        <div id="floating-emoji" class="floating-emoji" aria-hidden="true"></div>
+
+        <!-- Controls -->
+        <div class="game-controls glass-card">
+          <button class="btn btn-secondary ripple hidden" id="btn-undo" aria-label="Undo last move">↩ Undo</button>
+          <button class="btn btn-secondary ripple" id="btn-restart" aria-label="Restart game">🔄 Restart</button>
+          <button class="btn btn-ghost ripple" id="btn-replay" aria-label="Replay game">▶ Replay</button>
+        </div>
+
+        <!-- Move history -->
+        <details class="move-history glass-card" id="move-history-panel">
+          <summary>Move History</summary>
+          <ol id="move-history-list" class="move-history-list" aria-label="List of moves"></ol>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══ RESULT POPUP ═══ -->
+  <div id="result-popup" class="popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="popup glass-card">
+      <div id="result-icon" class="result-icon" aria-hidden="true">🏆</div>
+      <h2 id="result-title" class="result-title">You Win!</h2>
+      <p id="result-subtitle" class="result-subtitle"></p>
+      <div class="popup-actions">
+        <button class="btn btn-primary ripple" id="btn-play-again" aria-label="Play again">Play Again</button>
+        <button class="btn btn-ghost ripple" id="btn-back-home-popup" aria-label="Back to home">Back Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ HOW TO PLAY MODAL ═══ -->
+  <div id="modal-how-to-play" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="how-to-play-title">
+    <div class="modal glass-card">
+      <button class="modal-close ripple" data-action="close-modal" aria-label="Close">✕</button>
+      <h2 id="how-to-play-title" class="modal-title">How to Play</h2>
+      <div class="modal-body">
+        <p>Tic Tac Toe is a classic game for two players, <strong>X</strong> and <strong>O</strong>.</p>
+        <ol>
+          <li>Players take turns placing their mark in an empty cell on the 3×3 grid.</li>
+          <li>The first player to get <strong>three in a row</strong> (horizontally, vertically, or diagonally) wins.</li>
+          <li>If all nine cells are filled and no player has three in a row, the game is a <strong>draw</strong>.</li>
+        </ol>
+        <h3>Game Modes</h3>
+        <ul>
+          <li><strong>Robot</strong> — Play against AI with four difficulty levels. Impossible mode uses the Minimax algorithm.</li>
+          <li><strong>Online</strong> — Share a link with a friend and play in real-time. No login required.</li>
+          <li><strong>Local</strong> — Two players on the same device. Undo is available in local mode.</li>
+        </ul>
+        <h3>Keyboard Controls</h3>
+        <p>Use <kbd>Tab</kbd> or arrow keys to navigate cells. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to place your mark.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SETTINGS MODAL ═══ -->
+  <div id="modal-settings" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal glass-card">
+      <button class="modal-close ripple" data-action="close-modal" aria-label="Close">✕</button>
+      <h2 id="settings-title" class="modal-title">Settings</h2>
+      <div class="modal-body settings-body">
+        <div class="setting-row">
+          <label for="setting-sound">Sound Effects</label>
+          <button class="toggle" id="setting-sound" role="switch" aria-checked="true" aria-label="Toggle sound">
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </button>
+        </div>
+        <div class="setting-row">
+          <label for="setting-animations">Animations</label>
+          <button class="toggle active" id="setting-animations" role="switch" aria-checked="true" aria-label="Toggle animations">
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </button>
+        </div>
+        <div class="setting-row">
+          <span>Theme</span>
+          <div class="theme-toggle" role="group" aria-label="Theme selection">
+            <button class="theme-btn active" data-theme="dark" aria-label="Dark mode" aria-pressed="true">🌙 Dark</button>
+            <button class="theme-btn" data-theme="light" aria-label="Light mode" aria-pressed="false">☀️ Light</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Statistics</span>
+          <button class="btn btn-danger ripple" id="btn-reset-stats" aria-label="Reset all statistics">Reset Statistics</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Socket.IO client from CDN (same version as server) -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

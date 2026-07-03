@@ -1,0 +1,25 @@
+{
+  "name": "tic-tac-toe-spa",
+  "version": "1.0.0",
+  "description": "Production-ready Tic Tac Toe web game with Robot AI, local multiplayer, and online play",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "keywords": [
+    "tic-tac-toe",
+    "game",
+    "socket.io",
+    "multiplayer"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
